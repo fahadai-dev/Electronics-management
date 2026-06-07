@@ -1,0 +1,1951 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechZone — Electronics Shop Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04070f;
+  --bg2:#070d1a;
+  --bg3:#0c1526;
+  --bg4:#111e35;
+  --bg5:#162240;
+  --border:#162035;
+  --border2:#1e2e4a;
+  --border3:#243558;
+  --text:#d6e4ff;
+  --text2:#6b88b5;
+  --text3:#334d78;
+  --cyan:#00d4ff;
+  --cyan-dim:#00d4ff18;
+  --cyan-glow:#00d4ff33;
+  --amber:#ffb340;
+  --amber-dim:#ffb34018;
+  --amber-glow:#ffb34030;
+  --green:#00ff88;
+  --green-dim:#00ff8818;
+  --red:#ff3355;
+  --red-dim:#ff335520;
+  --purple:#a855f7;
+  --purple-dim:#a855f720;
+  --sidebar:252px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;overflow:hidden}
+ 
+/* CIRCUIT BG */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:40px 40px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 20%,transparent 100%);
+  opacity:.4;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 20%,#00d4ff0a 0%,transparent 60%),
+    radial-gradient(ellipse 50% 50% at 90% 80%,#a855f708 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 0%,#ffb34008 0%,transparent 50%);
+}
+ 
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:9px}
+ 
+/* SCANLINE EFFECT on header */
+@keyframes scanline{from{transform:translateY(-100%)}to{transform:translateY(100vh)}}
+ 
+/* APP LAYOUT */
+#app{display:flex;height:100vh;overflow:hidden;position:relative;z-index:1}
+ 
+/* SIDEBAR */
+#sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);
+  background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);
+  border-right:1px solid var(--border2);
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+}
+#sidebar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  box-shadow:0 0 20px var(--cyan);
+}
+.sidebar-logo{
+  padding:22px 18px 18px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.logo-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:9px;letter-spacing:2px;font-family:'Share Tech Mono',monospace;
+  color:var(--cyan);padding:3px 8px;border:1px solid var(--cyan-glow);
+  border-radius:3px;background:var(--cyan-dim);margin-bottom:8px;
+  text-transform:uppercase;
+}
+.logo-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.shop-name{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:22px;color:var(--text);letter-spacing:1px;
+  line-height:1.1;
+}
+.shop-name span{color:var(--cyan);text-shadow:0 0 20px var(--cyan)}
+.shop-sub{font-size:10px;color:var(--text3);font-family:'Share Tech Mono',monospace;
+  letter-spacing:.5px;margin-top:3px}
+ 
+.sidebar-nav{flex:1;padding:10px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.nav-section-label{
+  font-size:9px;letter-spacing:2px;color:var(--text3);
+  font-family:'Share Tech Mono',monospace;padding:10px 12px 4px;
+  text-transform:uppercase;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:6px;
+  cursor:pointer;transition:.15s ease;
+  color:var(--text2);font-size:13px;font-weight:500;
+  white-space:nowrap;position:relative;
+  border:1px solid transparent;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.nav-item.active{
+  background:var(--cyan-dim);color:var(--cyan);
+  border-color:var(--cyan-glow);
+  box-shadow:inset 0 0 20px var(--cyan-dim);
+}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:20%;bottom:20%;
+  width:2px;border-radius:0 2px 2px 0;
+  background:var(--cyan);box-shadow:0 0 8px var(--cyan);
+}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.6}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;
+  font-family:'Share Tech Mono',monospace;
+  box-shadow:0 0 8px var(--red);
+}
+ 
+.sidebar-footer{
+  padding:12px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.live-text{font-size:10px;font-weight:600;color:var(--green);
+  font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+ 
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+ 
+/* HEADER */
+#header{
+  height:54px;border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;padding:0 22px;gap:14px;
+  background:linear-gradient(90deg,var(--bg2),var(--bg));
+  flex-shrink:0;position:relative;overflow:hidden;
+}
+#header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan-glow),transparent);
+}
+.header-title{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:17px;letter-spacing:.5px;flex:1;color:var(--text);
+}
+.header-clock{
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  color:var(--cyan);text-shadow:0 0 10px var(--cyan-glow);
+  letter-spacing:1px;
+}
+ 
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:6px;border:none;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:600;transition:.15s ease;
+  letter-spacing:.3px;
+}
+.btn-cyan{
+  background:var(--cyan-dim);color:var(--cyan);
+  border:1px solid var(--cyan-glow);
+}
+.btn-cyan:hover{background:var(--cyan-glow);box-shadow:0 0 12px var(--cyan-dim)}
+.btn-amber{
+  background:var(--amber-dim);color:var(--amber);
+  border:1px solid var(--amber-glow);
+}
+.btn-amber:hover{background:var(--amber-glow);box-shadow:0 0 12px var(--amber-dim)}
+.btn-secondary{
+  background:var(--bg3);color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-secondary:hover{background:var(--bg4);border-color:var(--border3);color:var(--text)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid #ff335530}
+.btn-danger:hover{background:#ff335530}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid #00ff8830}
+.btn-green:hover{background:#00ff8825}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-icon{
+  padding:6px;border-radius:5px;background:var(--bg3);
+  border:1px solid var(--border);color:var(--text2);
+  cursor:pointer;transition:.15s;display:inline-flex;align-items:center;
+}
+.btn-icon:hover{background:var(--bg4);color:var(--text);border-color:var(--border3)}
+ 
+/* CONTENT */
+#content{flex:1;overflow-y:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+ 
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:10px;padding:16px 18px;
+  position:relative;overflow:hidden;transition:.2s ease;
+  cursor:default;
+}
+.stat-card::after{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:80px;height:80px;border-radius:50%;
+  opacity:.06;filter:blur(20px);
+  transition:.3s;
+}
+.stat-card.cyan-card::after{background:var(--cyan)}
+.stat-card.amber-card::after{background:var(--amber)}
+.stat-card.green-card::after{background:var(--green)}
+.stat-card.red-card::after{background:var(--red)}
+.stat-card:hover{border-color:var(--border3);transform:translateY(-1px)}
+.stat-card.cyan-card:hover{box-shadow:0 4px 20px var(--cyan-dim)}
+.stat-card.amber-card:hover{box-shadow:0 4px 20px var(--amber-dim)}
+.stat-card:hover::after{opacity:.12}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text3);font-family:'Share Tech Mono',monospace;margin-bottom:10px}
+.stat-value{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:26px;color:var(--text);transition:.3s;
+}
+.stat-value.cyan-v{color:var(--cyan);text-shadow:0 0 20px var(--cyan-glow)}
+.stat-value.amber-v{color:var(--amber);text-shadow:0 0 20px var(--amber-glow)}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px;font-family:'Share Tech Mono',monospace}
+.stat-bar{height:2px;background:var(--border);border-radius:9px;margin-top:10px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:9px;transition:.5s ease}
+.cyan-bar{background:linear-gradient(90deg,var(--cyan),#00a8cc)}
+.amber-bar{background:linear-gradient(90deg,var(--amber),#cc8a00)}
+.stat-updated{
+  position:absolute;top:10px;right:10px;
+  font-size:9px;font-weight:600;color:var(--cyan);
+  font-family:'Share Tech Mono',monospace;
+  background:var(--cyan-dim);padding:2px 6px;border-radius:3px;
+  display:none;border:1px solid var(--cyan-glow);
+}
+.stat-updated.show{display:block;animation:fadeOut 1.5s ease forwards}
+@keyframes fadeOut{0%{opacity:0;transform:scale(.9)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+ 
+/* SECTION */
+.section{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:10px;margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.section::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border3),transparent);
+}
+.section-header{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+}
+.section-title{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:14px;letter-spacing:.5px;flex:1;color:var(--text);
+}
+.section-body{padding:0}
+ 
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{
+  font-size:9px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text3);font-weight:600;
+  padding:9px 16px;text-align:left;
+  border-bottom:1px solid var(--border);
+  font-family:'Share Tech Mono',monospace;
+  background:var(--bg);
+}
+td{
+  padding:10px 16px;border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--text);transition:.1s;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+tr.new-row td{animation:glowRow .8s ease}
+@keyframes glowRow{0%{background:#00ff8815}100%{background:transparent}}
+ 
+/* PILLS */
+.stock-pill{
+  display:inline-flex;align-items:center;
+  padding:3px 10px;border-radius:4px;
+  font-size:10px;font-weight:600;font-family:'Share Tech Mono',monospace;
+  letter-spacing:.5px;
+}
+.stock-pill.ok{background:var(--green-dim);color:var(--green);border:1px solid #00ff8825}
+.stock-pill.low{background:var(--amber-dim);color:var(--amber);border:1px solid #ffb34025}
+.stock-pill.out{background:var(--red-dim);color:var(--red);border:1px solid #ff335525}
+ 
+.brand-pill{
+  display:inline-flex;padding:3px 9px;border-radius:4px;
+  font-size:10px;font-weight:600;font-family:'Share Tech Mono',monospace;
+  background:var(--purple-dim);color:var(--purple);border:1px solid #a855f725;
+}
+.warranty-pill{
+  display:inline-flex;padding:3px 9px;border-radius:4px;
+  font-size:10px;font-family:'Share Tech Mono',monospace;
+}
+.warranty-pill.ok{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.warranty-pill.warn{background:var(--amber-dim);color:var(--amber);border:1px solid #ffb34025}
+.warranty-pill.expired{background:var(--red-dim);color:var(--red);border:1px solid #ff335525}
+ 
+/* SEARCH BOX */
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:6px;padding:6px 12px;
+}
+.search-box:focus-within{border-color:var(--cyan-glow);box-shadow:0 0 12px var(--cyan-dim)}
+.search-box input{
+  background:transparent;border:none;outline:none;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:13px;flex:1;
+}
+.search-box input::placeholder{color:var(--text3)}
+ 
+/* FILTER TABS */
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.filter-tab{
+  padding:4px 12px;border-radius:4px;
+  font-size:11px;font-weight:600;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);transition:.15s;
+  font-family:'Share Tech Mono',monospace;
+}
+.filter-tab:hover{border-color:var(--border3);color:var(--text)}
+.filter-tab.active{background:var(--cyan-dim);color:var(--cyan);border-color:var(--cyan-glow)}
+ 
+/* STOCK CTRL */
+.stock-ctrl{display:flex;align-items:center;gap:5px}
+.stock-btn{
+  width:20px;height:20px;border-radius:4px;
+  border:1px solid var(--border2);
+  background:var(--bg3);color:var(--text);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;transition:.1s;
+}
+.stock-btn:hover{background:var(--bg4);border-color:var(--border3)}
+.stock-num{font-family:'Share Tech Mono',monospace;font-size:12px;min-width:30px;text-align:center}
+ 
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:#000000b0;
+  backdrop-filter:blur(8px);z-index:1000;
+  display:none;align-items:flex-end;justify-content:center;
+  padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border3);
+  border-radius:14px 14px 10px 10px;
+  width:100%;max-width:520px;
+  animation:slideUp .25s cubic-bezier(.16,1,.3,1);
+  max-height:88vh;overflow-y:auto;
+  position:relative;
+}
+.modal::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  box-shadow:0 0 15px var(--cyan);
+}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{
+  display:flex;align-items:center;padding:18px 20px 14px;
+  border-bottom:1px solid var(--border);
+}
+.modal-title{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:16px;letter-spacing:.5px;flex:1;
+}
+.modal-close{
+  width:26px;height:26px;border-radius:5px;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:.15s;
+}
+.modal-close:hover{background:var(--red-dim);color:var(--red);border-color:var(--red)}
+.modal-body{padding:18px 20px}
+.modal-footer{
+  display:flex;gap:10px;justify-content:flex-end;
+  padding:14px 20px;border-top:1px solid var(--border);
+}
+ 
+/* FORM */
+.form-group{margin-bottom:13px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:10px;color:var(--text3);font-weight:600;
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:1px;
+  font-family:'Share Tech Mono',monospace;}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;background:var(--bg3);
+  border:1px solid var(--border2);border-radius:6px;
+  padding:8px 12px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:13px;
+  outline:none;transition:.15s;appearance:none;-webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--cyan-glow);
+  box-shadow:0 0 0 2px var(--cyan-dim);
+}
+select option{background:var(--bg3)}
+ 
+.sale-preview{
+  background:var(--bg);border:1px solid var(--border3);
+  border-radius:8px;padding:14px;margin-top:10px;
+}
+.sale-preview-row{
+  display:flex;justify-content:space-between;
+  font-size:13px;margin-bottom:6px;color:var(--text2);
+}
+.sale-preview-row:last-child{margin:0;font-weight:700;color:var(--text)}
+.sale-preview-row span:last-child{font-family:'Share Tech Mono',monospace}
+.qty-ctrl{display:flex;align-items:center;gap:10px}
+.qty-ctrl button{
+  width:30px;height:30px;border-radius:5px;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:.1s;
+}
+.qty-ctrl button:hover{border-color:var(--cyan-glow);color:var(--cyan)}
+.qty-ctrl span{font-family:'Share Tech Mono',monospace;font-size:15px;min-width:30px;text-align:center}
+ 
+/* VOICE BAR */
+.voice-bar{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:10px;padding:14px 18px;
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:18px;
+  position:relative;overflow:hidden;
+}
+.voice-bar::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--cyan-dim) 0%,transparent 60%);
+  pointer-events:none;
+}
+.voice-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:6px;
+  background:var(--red-dim);border:1px solid var(--red);
+  color:var(--red);cursor:pointer;font-weight:600;
+  font-size:12px;font-family:'Share Tech Mono',monospace;
+  transition:.15s;flex-shrink:0;letter-spacing:.5px;
+}
+.voice-btn:hover{box-shadow:0 0 15px #ff335530}
+.voice-btn.listening{
+  background:#ff335525;
+  animation:voicePulse 1.2s infinite;
+  box-shadow:0 0 20px #ff335540;
+}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 10px #ff335530}50%{box-shadow:0 0 25px #ff335550}}
+.voice-wave{display:flex;align-items:center;gap:3px;height:22px}
+.voice-wave span{
+  display:block;width:2px;background:var(--red);border-radius:9px;
+  animation:waveAnim 1s ease infinite;opacity:0;
+}
+.voice-wave.active span{opacity:1}
+.voice-wave span:nth-child(1){animation-delay:0s;height:5px}
+.voice-wave span:nth-child(2){animation-delay:.1s;height:12px}
+.voice-wave span:nth-child(3){animation-delay:.2s;height:18px}
+.voice-wave span:nth-child(4){animation-delay:.3s;height:12px}
+.voice-wave span:nth-child(5){animation-delay:.4s;height:5px}
+@keyframes waveAnim{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.voice-result{flex:1;font-size:12px;color:var(--text2);font-family:'Share Tech Mono',monospace;letter-spacing:.3px}
+.voice-result b{color:var(--cyan)}
+ 
+/* AI CHAT */
+.chat-wrap{height:calc(100vh - 190px);display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:75%;padding:11px 14px;font-size:13px;line-height:1.6}
+.msg.ai{
+  background:var(--bg3);border:1px solid var(--border2);
+  align-self:flex-start;border-radius:3px 12px 12px 12px;
+}
+.msg.user{
+  background:var(--cyan-dim);border:1px solid var(--cyan-glow);
+  align-self:flex-end;border-radius:12px 3px 12px 12px;
+}
+.msg-sender{font-size:9px;font-weight:600;letter-spacing:1.5px;
+  margin-bottom:4px;opacity:.5;font-family:'Share Tech Mono',monospace;text-transform:uppercase}
+.typing{display:flex;gap:4px;padding:3px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--cyan);
+  animation:typingBounce 1.2s infinite;box-shadow:0 0 6px var(--cyan)}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-area{
+  display:flex;gap:10px;padding:12px 14px;
+  border-top:1px solid var(--border);background:var(--bg2);
+}
+.chat-input-area input{flex:1;margin:0}
+.quick-questions{
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:8px 14px;border-top:1px solid var(--border);
+}
+.quick-q{
+  padding:4px 10px;border-radius:4px;
+  background:var(--bg3);border:1px solid var(--border2);
+  font-size:11px;color:var(--text2);cursor:pointer;
+  transition:.15s;font-family:'Share Tech Mono',monospace;letter-spacing:.3px;
+}
+.quick-q:hover{background:var(--cyan-dim);border-color:var(--cyan-glow);color:var(--cyan)}
+ 
+/* SERVICE LOG */
+.service-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 18px;border-bottom:1px solid var(--border);
+}
+.service-item:last-child{border-bottom:none}
+.service-item:hover{background:var(--bg3)}
+.service-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  margin-top:4px;
+}
+.service-dot.repair{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.service-dot.warranty{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.service-dot.complete{background:var(--green);box-shadow:0 0 6px var(--green)}
+ 
+/* TOAST */
+#toast-container{
+  position:fixed;bottom:20px;right:20px;
+  display:flex;flex-direction:column;gap:8px;
+  z-index:9999;pointer-events:none;
+}
+.toast{
+  background:var(--bg2);border:1px solid var(--border3);
+  border-radius:8px;padding:11px 15px;
+  font-size:12px;color:var(--text);
+  box-shadow:0 8px 30px #000000aa,0 0 0 1px var(--border2);
+  animation:toastIn .3s ease;
+  pointer-events:all;display:flex;align-items:center;gap:9px;
+  min-width:220px;max-width:320px;
+  font-family:'DM Sans',sans-serif;
+}
+.toast.exit{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{transform:translateX(50px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{transform:translateX(50px);opacity:0}}
+.toast-icon{width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;flex-shrink:0;font-weight:700}
+.toast.success .toast-icon{background:var(--green-dim);color:var(--green);box-shadow:0 0 8px var(--green-dim)}
+.toast.error .toast-icon{background:var(--red-dim);color:var(--red);box-shadow:0 0 8px var(--red-dim)}
+.toast.info .toast-icon{background:var(--cyan-dim);color:var(--cyan);box-shadow:0 0 8px var(--cyan-dim)}
+.toast.warning .toast-icon{background:var(--amber-dim);color:var(--amber);box-shadow:0 0 8px var(--amber-dim)}
+ 
+/* REALTIME FEED */
+#realtime-feed{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--cyan-glow);
+  border-radius:8px;padding:9px 18px;
+  font-size:11px;color:var(--cyan);
+  box-shadow:0 4px 20px var(--cyan-dim);
+  display:none;z-index:500;
+  font-family:'Share Tech Mono',monospace;letter-spacing:.5px;
+  animation:feedIn .3s ease;
+}
+@keyframes feedIn{from{bottom:5px;opacity:0}to{bottom:20px;opacity:1}}
+ 
+/* EMPTY STATE */
+.empty-state{
+  padding:44px 24px;text-align:center;color:var(--text3);
+}
+.empty-icon{font-size:38px;margin-bottom:10px;opacity:.5}
+.empty-state p{font-size:12px;font-family:'Share Tech Mono',monospace;letter-spacing:.5px}
+ 
+/* OVERVIEW GRID */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ 
+/* ALERT ITEM */
+.alert-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 18px;border-bottom:1px solid var(--border);
+}
+.alert-item:last-child{border-bottom:none}
+.alert-item:hover{background:var(--bg3)}
+.alert-info{flex:1}
+.alert-name{font-weight:600;font-size:13px}
+.alert-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:'Share Tech Mono',monospace;letter-spacing:.3px}
+ 
+/* WARRANTY STATUS */
+.warranty-status{display:inline-flex;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:700;font-family:'Share Tech Mono',monospace;letter-spacing:.5px}
+.warranty-status.active{background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan-glow)}
+.warranty-status.expired{background:var(--red-dim);color:var(--red);border:1px solid #ff335525}
+.warranty-status.soon{background:var(--amber-dim);color:var(--amber);border:1px solid #ffb34025}
+ 
+/* SERIAL BADGE */
+.serial-badge{
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--text3);background:var(--bg);
+  padding:2px 7px;border-radius:3px;
+  border:1px solid var(--border);letter-spacing:.5px;
+}
+ 
+/* BULK MODAL */
+.bulk-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.bulk-row:last-child{border-bottom:none}
+ 
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.overview-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">⬡ ELECTRONICS</div>
+    <div class="shop-name">TECH<span>ZONE</span></div>
+    <div class="shop-sub">ELECTRONICS · AI MANAGER v2.0</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">MAIN MENU</div>
+    <div class="nav-item active" data-page="overview">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      ওভারভিউ
+    </div>
+    <div class="nav-item" data-page="products">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      পণ্য তালিকা
+    </div>
+    <div class="nav-item" data-page="sales">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      বিক্রির রেকর্ড
+    </div>
+    <div class="nav-section-label" style="margin-top:6px">MANAGEMENT</div>
+    <div class="nav-item" data-page="alerts">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Stock সতর্কতা
+      <span class="nav-badge" id="alert-badge" style="display:none">0</span>
+    </div>
+    <div class="nav-item" data-page="warranty">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      ওয়ারেন্টি ট্র্যাক
+    </div>
+    <div class="nav-item" data-page="service">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M16.95 16.95l1.41 1.41M4.93 19.07l1.41-1.41M7.05 7.05L5.64 5.64M21 12h-2M5 12H3M12 21v-2M12 5V3"/></svg>
+      Service/মেরামত
+    </div>
+    <div class="nav-section-label" style="margin-top:6px">INTELLIGENCE</div>
+    <div class="nav-item" data-page="ai">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      AI Manager
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="live-dot"></div>
+    <span class="live-text">SYSTEM ONLINE</span>
+    <div style="flex:1"></div>
+    <button class="btn btn-secondary btn-sm" id="reset-btn" style="font-size:10px;padding:4px 8px">↺</button>
+  </div>
+</aside>
+ 
+<!-- MAIN -->
+<div id="main">
+  <header id="header">
+    <div class="header-title" id="page-title">ওভারভিউ</div>
+    <div class="header-clock" id="clock">--:--:--</div>
+    <button class="btn btn-secondary btn-sm" id="add-sale-btn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      বিক্রি
+    </button>
+    <button class="btn btn-secondary btn-sm" id="add-service-btn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83"/></svg>
+      Service
+    </button>
+    <button class="btn btn-cyan btn-sm" id="add-product-btn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      পণ্য যোগ
+    </button>
+  </header>
+ 
+  <div id="content">
+ 
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="voice-bar">
+        <button class="voice-btn" id="voice-btn">🎤 VOICE</button>
+        <div class="voice-wave" id="voice-wave"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="voice-result" id="voice-result">বলুন: "<b>[পণ্য]</b> <b>[সংখ্যা]</b> পিস বিক্রি" বা "<b>[পণ্য]</b> <b>[সংখ্যা]</b> পিস যোগ"</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card cyan-card">
+          <div class="stat-label">আজকের বিক্রি</div>
+          <div class="stat-value cyan-v" id="stat-today-sales">৳০</div>
+          <div class="stat-sub" id="stat-today-count">০ TRANSACTIONS</div>
+          <div class="stat-bar"><div class="stat-bar-fill cyan-bar" id="bar-sales" style="width:0%"></div></div>
+          <div class="stat-updated" id="badge-sales">UPDATED</div>
+        </div>
+        <div class="stat-card amber-card">
+          <div class="stat-label">আজকের লাভ</div>
+          <div class="stat-value amber-v" id="stat-today-profit">৳০</div>
+          <div class="stat-sub" id="stat-margin">—% MARGIN</div>
+          <div class="stat-bar"><div class="stat-bar-fill amber-bar" id="bar-profit" style="width:0%"></div></div>
+          <div class="stat-updated" id="badge-profit">UPDATED</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">মোট পণ্য</div>
+          <div class="stat-value" id="stat-total-products">০</div>
+          <div class="stat-sub" id="stat-brands-count">০ BRANDS</div>
+          <div class="stat-updated" id="badge-products">UPDATED</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">সতর্কতা</div>
+          <div class="stat-value" style="color:var(--red);text-shadow:0 0 15px #ff335530" id="stat-alerts">০</div>
+          <div class="stat-sub" id="stat-alert-sub">STOCK + WARRANTY</div>
+          <div class="stat-updated" id="badge-alerts">UPDATED</div>
+        </div>
+      </div>
+      <div class="overview-grid">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">⚡ সর্বশেষ বিক্রি</div>
+            <button class="btn btn-secondary btn-sm" onclick="showPage('sales')">সব দেখুন</button>
+          </div>
+          <div class="section-body"><table><thead><tr>
+            <th>পণ্য</th><th>পরিমাণ</th><th>মোট</th><th>লাভ</th>
+          </tr></thead><tbody id="recent-sales-table"></tbody></table></div>
+        </div>
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">⚠ Stock / Warranty সতর্কতা</div>
+            <button class="btn btn-secondary btn-sm" onclick="showPage('alerts')">সব দেখুন</button>
+          </div>
+          <div id="overview-alerts"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">পণ্য তালিকা</div>
+          <div class="filter-tabs" id="brand-filter-tabs">
+            <div class="filter-tab active" data-brand="ALL">ALL</div>
+          </div>
+          <div class="search-box" style="width:200px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="product-search" placeholder="পণ্য / সিরিয়াল খুঁজুন...">
+          </div>
+          <button class="btn btn-secondary btn-sm" id="bulk-price-btn">Bulk মূল্য</button>
+          <button class="btn btn-cyan btn-sm" id="add-product-btn2">+ পণ্য</button>
+        </div>
+        <div class="section-body table-wrap">
+          <table>
+            <thead><tr>
+              <th>পণ্য</th><th>ব্র্যান্ড</th><th>সিরিয়াল</th>
+              <th>ক্রয়</th><th>বিক্রয়</th><th>ওয়ারেন্টি</th>
+              <th>Stock</th><th>Action</th>
+            </tr></thead>
+            <tbody id="products-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- SALES -->
+    <div class="page" id="page-sales">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">বিক্রির রেকর্ড</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2)" id="sales-header-info"></div>
+          <button class="btn btn-cyan btn-sm" id="add-sale-btn2">+ বিক্রি</button>
+        </div>
+        <div class="section-body table-wrap">
+          <table>
+            <thead><tr>
+              <th>সময়</th><th>পণ্য</th><th>ব্র্যান্ড</th>
+              <th>পরিমাণ</th><th>মূল্য</th><th>মোট</th><th>লাভ</th><th>Action</th>
+            </tr></thead>
+            <tbody id="sales-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ALERTS -->
+    <div class="page" id="page-alerts">
+      <div class="section" style="margin-bottom:14px">
+        <div class="section-header"><div class="section-title">⚡ কম Stock পণ্য</div></div>
+        <div id="low-stock-list"></div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">🛡 Warranty সতর্কতা</div></div>
+        <div id="warranty-alert-list"></div>
+      </div>
+    </div>
+ 
+    <!-- WARRANTY -->
+    <div class="page" id="page-warranty">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">🛡 সকল ওয়ারেন্টি ট্র্যাক</div>
+          <div style="font-size:11px;color:var(--text3);font-family:'Share Tech Mono',monospace" id="warranty-summary"></div>
+        </div>
+        <div class="section-body table-wrap">
+          <table>
+            <thead><tr>
+              <th>পণ্য</th><th>ব্র্যান্ড</th><th>সিরিয়াল</th><th>ওয়ারেন্টি শেষ</th><th>Status</th><th>বাকি দিন</th>
+            </tr></thead>
+            <tbody id="warranty-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- SERVICE -->
+    <div class="page" id="page-service">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">🔧 Service / মেরামত লগ</div>
+          <button class="btn btn-amber btn-sm" id="add-service-btn2">+ Service যোগ</button>
+        </div>
+        <div id="service-list"></div>
+      </div>
+    </div>
+ 
+    <!-- AI -->
+    <div class="page" id="page-ai">
+      <div class="section chat-wrap">
+        <div class="section-header">
+          <div class="section-title">⬡ AI SHOP INTELLIGENCE</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'Share Tech Mono',monospace">REALTIME DATA ENGINE ACTIVE</div>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="quick-questions">
+          <div class="quick-q" onclick="askAI('আজকে লাভ কত?')">আজকে লাভ কত?</div>
+          <div class="quick-q" onclick="askAI('বিক্রি কেমন?')">বিক্রি কেমন?</div>
+          <div class="quick-q" onclick="askAI('stock কম কোথায়?')">stock কম?</div>
+          <div class="quick-q" onclick="askAI('কোন পণ্য বেশি বিকিয়েছে?')">top পণ্য?</div>
+          <div class="quick-q" onclick="askAI('মোট বিক্রি কত?')">মোট বিক্রি?</div>
+          <div class="quick-q" onclick="askAI('warranty শেষ হয়ে যাচ্ছে?')">warranty alert?</div>
+          <div class="quick-q" onclick="askAI('কোন brand বেশি বিকে?')">top brand?</div>
+          <div class="quick-q" onclick="askAI('service কোনটা pending?')">pending service?</div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="প্রশ্ন করুন...">
+          <button class="btn btn-cyan" onclick="sendChat()">SEND</button>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+</div>
+ 
+<!-- ═══ MODALS ═══ -->
+ 
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="product-modal-title">নতুন পণ্য যোগ করুন</div>
+      <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="product-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>পণ্যের নাম *</label>
+          <input type="text" id="p-name" placeholder="যেমন: Samsung TV 43"">
+        </div>
+        <div class="form-group">
+          <label>ব্র্যান্ড *</label>
+          <input type="text" id="p-brand" placeholder="Samsung, Sony, Walton...">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ক্যাটাগরি</label>
+          <select id="p-category">
+            <option>টেলিভিশন</option>
+            <option>ফ্রিজ / AC</option>
+            <option>মোবাইল / ট্যাবলেট</option>
+            <option>ল্যাপটপ / কম্পিউটার</option>
+            <option>সাউন্ড সিস্টেম</option>
+            <option>হোম অ্যাপ্লায়েন্স</option>
+            <option>আনুষঙ্গিক</option>
+            <option>অন্যান্য</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>সিরিয়াল নম্বর</label>
+          <input type="text" id="p-serial" placeholder="SN-XXXXXXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ক্রয় মূল্য (৳) *</label>
+          <input type="number" id="p-buy" placeholder="০" min="0">
+        </div>
+        <div class="form-group">
+          <label>বিক্রয় মূল্য (৳) *</label>
+          <input type="number" id="p-sell" placeholder="০" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Stock পরিমাণ</label>
+          <input type="number" id="p-stock" placeholder="০" min="0">
+        </div>
+        <div class="form-group">
+          <label>সর্বনিম্ন Stock</label>
+          <input type="number" id="p-minstock" placeholder="২" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ওয়ারেন্টি শেষ তারিখ</label>
+          <input type="date" id="p-warranty">
+        </div>
+        <div class="form-group">
+          <label>একক</label>
+          <select id="p-unit">
+            <option>পিস</option><option>সেট</option><option>বক্স</option><option>ইউনিট</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('product-modal')">বাতিল</button>
+      <button class="btn btn-cyan" onclick="saveProduct()">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- SALE MODAL -->
+<div class="modal-overlay" id="sale-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">বিক্রি যোগ করুন</div>
+      <button class="modal-close" onclick="closeModal('sale-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>পণ্য নির্বাচন করুন *</label>
+        <select id="sale-product" onchange="updateSalePreview()">
+          <option value="">-- পণ্য বেছে নিন --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>পরিমাণ</label>
+        <div class="qty-ctrl">
+          <button onclick="changeQty(-1)">−</button>
+          <span id="sale-qty">1</span>
+          <button onclick="changeQty(1)">+</button>
+          <input type="number" id="sale-qty-input" value="1" min="1" style="width:80px;margin-left:8px" onchange="syncQty(this.value)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>গ্রাহকের নাম (ঐচ্ছিক)</label>
+        <input type="text" id="sale-customer" placeholder="গ্রাহকের নাম">
+      </div>
+      <div class="sale-preview" id="sale-preview" style="display:none">
+        <div class="sale-preview-row"><span>বিক্রয় মূল্য</span><span id="prev-price">৳০</span></div>
+        <div class="sale-preview-row"><span>পরিমাণ</span><span id="prev-qty">×০</span></div>
+        <div class="sale-preview-row"><span>লাভ</span><span id="prev-profit" style="color:var(--green)">৳০</span></div>
+        <div class="sale-preview-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+          <span>মোট</span>
+          <span id="prev-total" style="color:var(--cyan);font-size:16px;font-family:'Rajdhani',sans-serif;font-weight:700">৳০</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('sale-modal')">বাতিল</button>
+      <button class="btn btn-cyan" onclick="saveSale()">বিক্রি নিশ্চিত করুন ⚡</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- RESTOCK MODAL -->
+<div class="modal-overlay" id="restock-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title">Stock যোগ করুন</div>
+      <button class="modal-close" onclick="closeModal('restock-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="restock-product-id">
+      <div class="form-group">
+        <label>পণ্যের নাম</label>
+        <input type="text" id="restock-name" readonly style="opacity:.5">
+      </div>
+      <div class="form-group">
+        <label>কতটুকু যোগ করবেন?</label>
+        <input type="number" id="restock-qty" value="5" min="1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('restock-modal')">বাতিল</button>
+      <button class="btn btn-green" onclick="confirmRestock()">✓ যোগ করুন</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- SERVICE MODAL -->
+<div class="modal-overlay" id="service-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="service-modal-title">Service লগ যোগ করুন</div>
+      <button class="modal-close" onclick="closeModal('service-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="service-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>পণ্যের নাম *</label>
+          <input type="text" id="sv-product" placeholder="যেমন: Samsung TV">
+        </div>
+        <div class="form-group">
+          <label>সিরিয়াল নম্বর</label>
+          <input type="text" id="sv-serial" placeholder="SN-XXXXXXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ধরন</label>
+          <select id="sv-type">
+            <option value="repair">মেরামত</option>
+            <option value="warranty">ওয়ারেন্টি ক্লেম</option>
+            <option value="maintenance">রুটিন চেকআপ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="sv-status">
+            <option value="pending">চলছে</option>
+            <option value="complete">সম্পন্ন</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>গ্রাহকের নাম</label>
+          <input type="text" id="sv-customer" placeholder="গ্রাহকের নাম">
+        </div>
+        <div class="form-group">
+          <label>চার্জ (৳)</label>
+          <input type="number" id="sv-charge" placeholder="০" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>বিবরণ</label>
+        <textarea id="sv-desc" rows="2" placeholder="সমস্যার বিবরণ..." style="resize:none"></textarea>
+      </div>
+      <div class="form-group">
+        <label>তারিখ</label>
+        <input type="date" id="sv-date">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('service-modal')">বাতিল</button>
+      <button class="btn btn-amber" onclick="saveService()">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- BULK PRICE MODAL -->
+<div class="modal-overlay" id="bulk-modal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <div class="modal-title">Bulk মূল্য আপডেট</div>
+      <button class="modal-close" onclick="closeModal('bulk-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="bulk-list" style="max-height:400px;overflow-y:auto"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('bulk-modal')">বাতিল</button>
+      <button class="btn btn-cyan" onclick="saveBulkPrices()">সব আপডেট করুন</button>
+    </div>
+  </div>
+</div>
+ 
+<div id="toast-container"></div>
+<div id="realtime-feed"></div>
+ 
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const DEMO_PRODUCTS = [
+  {id:'p1',name:'Samsung 43" Smart TV',brand:'Samsung',category:'টেলিভিশন',serial:'SN-SAM43001',buy:32000,sell:38500,stock:3,minStock:1,unit:'পিস',warranty:'2027-06-01'},
+  {id:'p2',name:'iPhone 15 (128GB)',brand:'Apple',category:'মোবাইল / ট্যাবলেট',serial:'SN-APL15001',buy:88000,sell:98000,stock:1,minStock:1,unit:'পিস',warranty:'2026-07-15'},
+  {id:'p3',name:'Walton Fridge 350L',brand:'Walton',category:'ফ্রিজ / AC',serial:'SN-WAL350A',buy:35000,sell:42000,stock:2,minStock:1,unit:'পিস',warranty:'2029-01-01'},
+  {id:'p4',name:'Dell Inspiron Laptop',brand:'Dell',category:'ল্যাপটপ / কম্পিউটার',serial:'SN-DEL15001',buy:55000,sell:64000,stock:2,minStock:1,unit:'পিস',warranty:'2026-09-20'},
+  {id:'p5',name:'JBL Bluetooth Speaker',brand:'JBL',category:'সাউন্ড সিস্টেম',serial:'SN-JBL001',buy:3800,sell:5200,stock:8,minStock:2,unit:'পিস',warranty:'2025-12-01'},
+  {id:'p6',name:'Sony Headphone WH-1000',brand:'Sony',category:'সাউন্ড সিস্টেম',serial:'SN-SNY001',buy:12000,sell:15500,stock:0,minStock:1,unit:'পিস',warranty:'2027-03-15'},
+  {id:'p7',name:'Xiaomi Air Purifier',brand:'Xiaomi',category:'হোম অ্যাপ্লায়েন্স',serial:'SN-XIR001',buy:7500,sell:9800,stock:4,minStock:1,unit:'পিস',warranty:'2026-11-30'},
+];
+ 
+const DEMO_SALES = [
+  {id:'s1',productId:'p1',productName:'Samsung 43" Smart TV',brand:'Samsung',qty:1,sellPrice:38500,buyPrice:32000,date:todayStr(),time:'10:30',customer:'রহিম সাহেব'},
+  {id:'s2',productId:'p5',productName:'JBL Bluetooth Speaker',brand:'JBL',qty:2,sellPrice:5200,buyPrice:3800,date:todayStr(),time:'11:15',customer:'করিম ভাই'},
+  {id:'s3',productId:'p7',productName:'Xiaomi Air Purifier',brand:'Xiaomi',qty:1,sellPrice:9800,buyPrice:7500,date:todayStr(),time:'14:00',customer:''},
+];
+ 
+const DEMO_SERVICES = [
+  {id:'sv1',product:'Samsung LED TV 32"',serial:'SN-OLD001',type:'repair',status:'pending',customer:'আব্দুল করিম',charge:800,desc:'স্ক্রিন লাইন সমস্যা',date:todayStr()},
+  {id:'sv2',product:'Dell Laptop',serial:'SN-DEL9001',type:'warranty',status:'complete',customer:'ফারহান আহমেদ',charge:0,desc:'কীবোর্ড রিপ্লেসমেন্ট (ওয়ারেন্টিতে)',date:todayStr()},
+];
+ 
+function todayStr(){const d=new Date();return d.toISOString().split('T')[0]}
+function genId(){return '_'+Math.random().toString(36).substr(2,9)}
+ 
+let products=JSON.parse(localStorage.getItem('electronics_products')||'null')||JSON.parse(JSON.stringify(DEMO_PRODUCTS));
+let sales=JSON.parse(localStorage.getItem('electronics_sales')||'null')||JSON.parse(JSON.stringify(DEMO_SALES));
+let services=JSON.parse(localStorage.getItem('electronics_services')||'null')||JSON.parse(JSON.stringify(DEMO_SERVICES));
+ 
+function save(){
+  localStorage.setItem('electronics_products',JSON.stringify(products));
+  localStorage.setItem('electronics_sales',JSON.stringify(sales));
+  localStorage.setItem('electronics_services',JSON.stringify(services));
+}
+ 
+// ═══════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+}
+setInterval(updateClock,1000);updateClock();
+ 
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+const PAGE_TITLES={
+  overview:'ওভারভিউ',products:'পণ্য তালিকা',sales:'বিক্রির রেকর্ড',
+  alerts:'Stock & Warranty সতর্কতা',warranty:'ওয়ারেন্টি ট্র্যাকার',
+  service:'Service / মেরামত লগ',ai:'AI Shop Intelligence'
+};
+ 
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const nav=document.querySelector(`[data-page="${name}"]`);
+  if(nav) nav.classList.add('active');
+  document.getElementById('page-title').textContent=PAGE_TITLES[name]||name;
+  renderPage(name);
+}
+ 
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>showPage(item.dataset.page));
+});
+ 
+function renderPage(name){
+  if(name==='overview') renderOverview();
+  else if(name==='products') renderProducts();
+  else if(name==='sales') renderSales();
+  else if(name==='alerts') renderAlerts();
+  else if(name==='warranty') renderWarranty();
+  else if(name==='service') renderService();
+  else if(name==='ai') initChat();
+}
+ 
+function currentPage(){
+  const a=document.querySelector('.nav-item.active');
+  return a?a.dataset.page:'overview';
+}
+ 
+// ═══════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════
+function getStats(){
+  const today=todayStr();
+  const ts=sales.filter(s=>s.date===today);
+  const totalSales=ts.reduce((a,s)=>a+s.sellPrice*s.qty,0);
+  const totalProfit=ts.reduce((a,s)=>a+(s.sellPrice-s.buyPrice)*s.qty,0);
+  const margin=totalSales>0?Math.round(totalProfit/totalSales*100):0;
+  const lowStock=products.filter(p=>p.stock<=p.minStock).length;
+  const warrantyAlert=getWarrantyAlerts().length;
+  const brands=new Set(products.map(p=>p.brand)).size;
+  return{totalSales,totalProfit,margin,count:ts.length,lowStock,warrantyAlert,brands,totalProducts:products.length};
+}
+ 
+function updateStats(animate=false){
+  const st=getStats();
+  document.getElementById('stat-today-sales').textContent='৳'+st.totalSales.toLocaleString('bn-BD');
+  document.getElementById('stat-today-profit').textContent='৳'+st.totalProfit.toLocaleString('bn-BD');
+  document.getElementById('stat-today-count').textContent=st.count+' TRANSACTIONS';
+  document.getElementById('stat-margin').textContent=st.margin+'% MARGIN';
+  document.getElementById('stat-total-products').textContent=st.totalProducts;
+  document.getElementById('stat-brands-count').textContent=st.brands+' BRANDS';
+  document.getElementById('stat-alerts').textContent=st.lowStock+st.warrantyAlert;
+  document.getElementById('stat-alert-sub').textContent=`${st.lowStock} STOCK · ${st.warrantyAlert} WARRANTY`;
+ 
+  const alertBadge=document.getElementById('alert-badge');
+  const total=st.lowStock+st.warrantyAlert;
+  alertBadge.textContent=total;alertBadge.style.display=total>0?'':'none';
+ 
+  const maxSales=200000;
+  document.getElementById('bar-sales').style.width=Math.min(100,st.totalSales/maxSales*100)+'%';
+  document.getElementById('bar-profit').style.width=st.margin+'%';
+ 
+  if(animate){
+    ['badge-sales','badge-profit','badge-products','badge-alerts'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1600);}
+    });
+  }
+}
+ 
+// ═══════════════════════════════════════
+// WARRANTY HELPERS
+// ═══════════════════════════════════════
+function getWarrantyAlerts(){
+  const today=new Date();today.setHours(0,0,0,0);
+  return products.filter(p=>{
+    if(!p.warranty) return false;
+    const d=new Date(p.warranty);
+    const diff=Math.round((d-today)/(1000*60*60*24));
+    return diff<=30 && diff>=-365;
+  });
+}
+ 
+function warrantyStatus(warrantyDate){
+  if(!warrantyDate) return {cls:'ok',label:'N/A',days:null};
+  const today=new Date();today.setHours(0,0,0,0);
+  const d=new Date(warrantyDate);
+  const diff=Math.round((d-today)/(1000*60*60*24));
+  if(diff<0) return{cls:'expired',label:'মেয়াদ শেষ',days:diff};
+  if(diff<=30) return{cls:'soon',label:`${diff}দিন`,days:diff};
+  return{cls:'active',label:`${diff}দিন`,days:diff};
+}
+ 
+// ═══════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════
+function renderOverview(){
+  updateStats();
+  const tbody=document.getElementById('recent-sales-table');
+  const recent=[...sales].reverse().slice(0,5);
+  if(!recent.length){
+    tbody.innerHTML=`<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📊</div><p>NO TRANSACTIONS YET</p></div></td></tr>`;
+  } else {
+    tbody.innerHTML=recent.map(s=>`
+      <tr>
+        <td><div style="font-weight:600">${s.productName}</div><div style="font-size:10px;color:var(--text3);font-family:'Share Tech Mono',monospace">${s.brand||'—'}</div></td>
+        <td style="font-family:'Share Tech Mono',monospace">${s.qty}</td>
+        <td style="font-family:'Share Tech Mono',monospace;color:var(--cyan)">৳${(s.sellPrice*s.qty).toLocaleString('bn-BD')}</td>
+        <td style="font-family:'Share Tech Mono',monospace;color:var(--green)">৳${((s.sellPrice-s.buyPrice)*s.qty).toLocaleString('bn-BD')}</td>
+      </tr>`).join('');
+  }
+  const alerts=[...products.filter(p=>p.stock<=p.minStock),...getWarrantyAlerts()].slice(0,4);
+  const alertDiv=document.getElementById('overview-alerts');
+  if(!alerts.length){
+    alertDiv.innerHTML=`<div class="empty-state"><div class="empty-icon">🛡</div><p>ALL SYSTEMS NORMAL</p></div>`;
+  } else {
+    alertDiv.innerHTML=alerts.map(p=>{
+      const isStock=p.stock<=p.minStock;
+      return `
+      <div class="alert-item">
+        <div style="width:7px;height:7px;border-radius:50%;background:${isStock?'var(--red)':'var(--amber)'};box-shadow:0 0 6px ${isStock?'var(--red)':'var(--amber)'};flex-shrink:0"></div>
+        <div class="alert-info">
+          <div class="alert-name">${p.name}</div>
+          <div class="alert-sub">${isStock?'STOCK: '+p.stock+'/'+p.minStock:'WARRANTY EXPIRING: '+p.warranty}</div>
+        </div>
+        <span class="stock-pill ${isStock?(p.stock===0?'out':'low'):'low'}">${isStock?(p.stock===0?'EMPTY':p.stock+' LEFT'):'⚠ WARRANTY'}</span>
+      </div>`;
+    }).join('');
+  }
+}
+ 
+// ═══════════════════════════════════════
+// PRODUCTS
+// ═══════════════════════════════════════
+let productFilter='';
+let brandFilter='ALL';
+ 
+function renderBrandTabs(){
+  const brands=['ALL',...new Set(products.map(p=>p.brand))];
+  const container=document.getElementById('brand-filter-tabs');
+  container.innerHTML=brands.map(b=>`
+    <div class="filter-tab ${b===brandFilter?'active':''}" data-brand="${b}">${b}</div>
+  `).join('');
+  container.querySelectorAll('.filter-tab').forEach(t=>{
+    t.addEventListener('click',()=>{brandFilter=t.dataset.brand;renderBrandTabs();renderProducts();});
+  });
+}
+ 
+function renderProducts(){
+  renderBrandTabs();
+  const q=productFilter.toLowerCase();
+  let filtered=products.filter(p=>
+    (!q||p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)||(p.serial||'').toLowerCase().includes(q))&&
+    (brandFilter==='ALL'||p.brand===brandFilter)
+  );
+  const tbody=document.getElementById('products-table');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📦</div><p>NO PRODUCTS FOUND</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map(p=>{
+    const ws=warrantyStatus(p.warranty);
+    const sc=p.stock===0?'out':p.stock<=p.minStock?'low':'ok';
+    return `
+      <tr>
+        <td><div style="font-weight:600">${p.name}</div><div style="font-size:10px;color:var(--text3)">${p.category}</div></td>
+        <td><span class="brand-pill">${p.brand}</span></td>
+        <td>${p.serial?`<span class="serial-badge">${p.serial}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+        <td style="font-family:'Share Tech Mono',monospace;color:var(--text2)">৳${p.buy.toLocaleString()}</td>
+        <td style="font-family:'Share Tech Mono',monospace;color:var(--amber)">৳${p.sell.toLocaleString()}</td>
+        <td><span class="warranty-status ${ws.cls}">${ws.label}</span></td>
+        <td>
+          <div class="stock-ctrl">
+            <button class="stock-btn" onclick="changeStock('${p.id}',-1)">−</button>
+            <span class="stock-pill ${sc}" style="min-width:50px;justify-content:center">${p.stock===0?'EMPTY':p.stock+' '+p.unit}</span>
+            <button class="stock-btn" onclick="changeStock('${p.id}',1)">+</button>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;gap:5px">
+            <button class="btn-icon" onclick="editProduct('${p.id}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="btn-icon" onclick="deleteProduct('${p.id}')" style="color:var(--red)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+ 
+document.getElementById('product-search').addEventListener('input',function(){
+  productFilter=this.value;renderProducts();
+});
+ 
+function changeStock(id,delta){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  p.stock=Math.max(0,p.stock+delta);
+  save();renderProducts();updateStats(true);
+  showToast(`${p.name}: stock ${delta>0?'+':'-'}${Math.abs(delta)}`,'info');
+}
+ 
+// ═══════════════════════════════════════
+// PRODUCT MODAL
+// ═══════════════════════════════════════
+function openAddProduct(){
+  document.getElementById('product-modal-title').textContent='নতুন পণ্য যোগ করুন';
+  ['product-id','p-name','p-brand','p-serial','p-buy','p-sell','p-warranty'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  document.getElementById('p-stock').value='0';
+  document.getElementById('p-minstock').value='2';
+  document.getElementById('p-category').value='টেলিভিশন';
+  document.getElementById('p-unit').value='পিস';
+  openModal('product-modal');
+}
+ 
+function editProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('product-modal-title').textContent='পণ্য সম্পাদনা';
+  document.getElementById('product-id').value=p.id;
+  document.getElementById('p-name').value=p.name;
+  document.getElementById('p-brand').value=p.brand;
+  document.getElementById('p-category').value=p.category;
+  document.getElementById('p-serial').value=p.serial||'';
+  document.getElementById('p-buy').value=p.buy;
+  document.getElementById('p-sell').value=p.sell;
+  document.getElementById('p-stock').value=p.stock;
+  document.getElementById('p-minstock').value=p.minStock;
+  document.getElementById('p-warranty').value=p.warranty||'';
+  document.getElementById('p-unit').value=p.unit;
+  openModal('product-modal');
+}
+ 
+function saveProduct(){
+  const id=document.getElementById('product-id').value;
+  const name=document.getElementById('p-name').value.trim();
+  const brand=document.getElementById('p-brand').value.trim();
+  const sell=parseFloat(document.getElementById('p-sell').value)||0;
+  if(!name||!brand){showToast('পণ্যের নাম ও ব্র্যান্ড দিন','error');return;}
+  if(!sell){showToast('বিক্রয় মূল্য দিন','error');return;}
+  const data={
+    name,brand,
+    category:document.getElementById('p-category').value,
+    serial:document.getElementById('p-serial').value.trim(),
+    buy:parseFloat(document.getElementById('p-buy').value)||0,
+    sell,
+    stock:parseInt(document.getElementById('p-stock').value)||0,
+    minStock:parseInt(document.getElementById('p-minstock').value)||2,
+    warranty:document.getElementById('p-warranty').value||'',
+    unit:document.getElementById('p-unit').value,
+  };
+  if(id){
+    const i=products.findIndex(x=>x.id===id);
+    products[i]={...products[i],...data};
+    showToast(`${name} আপডেট হয়েছে`,'success');
+  } else {
+    products.push({id:genId(),...data});
+    showToast(`${name} যোগ হয়েছে`,'success');
+  }
+  save();closeModal('product-modal');renderPage(currentPage());updateStats(true);
+}
+ 
+function deleteProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  if(!confirm(`"${p.name}" মুছবেন?`))return;
+  products=products.filter(x=>x.id!==id);
+  save();renderProducts();updateStats(true);
+  showToast(`${p.name} মুছে ফেলা হয়েছে`,'warning');
+}
+ 
+// ═══════════════════════════════════════
+// SALES
+// ═══════════════════════════════════════
+let saleQty=1;
+ 
+function renderSales(){
+  const today=todayStr();
+  const td=sales.filter(s=>s.date===today);
+  const t=td.reduce((a,s)=>a+s.sellPrice*s.qty,0);
+  document.getElementById('sales-header-info').textContent=`TODAY: ৳${t.toLocaleString()} · ${td.length} TXN`;
+  const tbody=document.getElementById('sales-table');
+  if(!sales.length){
+    tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📊</div><p>NO SALES RECORDED</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=[...sales].reverse().map(s=>`
+    <tr>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3)">${s.date}<br>${s.time}</td>
+      <td><div style="font-weight:600">${s.productName}</div>${s.customer?`<div style="font-size:10px;color:var(--text3)">${s.customer}</div>`:''}</td>
+      <td><span class="brand-pill">${s.brand||'—'}</span></td>
+      <td style="font-family:'Share Tech Mono',monospace">${s.qty}</td>
+      <td style="font-family:'Share Tech Mono',monospace">৳${s.sellPrice.toLocaleString()}</td>
+      <td style="font-family:'Share Tech Mono',monospace;color:var(--cyan)">৳${(s.sellPrice*s.qty).toLocaleString()}</td>
+      <td style="font-family:'Share Tech Mono',monospace;color:var(--green)">৳${((s.sellPrice-s.buyPrice)*s.qty).toLocaleString()}</td>
+      <td>
+        <button class="btn-icon" onclick="deleteSale('${s.id}')" style="color:var(--red)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+ 
+function openSaleModal(){
+  saleQty=1;
+  document.getElementById('sale-qty').textContent='1';
+  document.getElementById('sale-qty-input').value=1;
+  document.getElementById('sale-customer').value='';
+  const sel=document.getElementById('sale-product');
+  sel.innerHTML='<option value="">-- পণ্য বেছে নিন --</option>';
+  products.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id;
+    o.textContent=`${p.name} [${p.brand}] · stock: ${p.stock} · ৳${p.sell.toLocaleString()}`;
+    sel.appendChild(o);
+  });
+  document.getElementById('sale-preview').style.display='none';
+  openModal('sale-modal');
+}
+ 
+function changeQty(d){
+  saleQty=Math.max(1,saleQty+d);
+  document.getElementById('sale-qty').textContent=saleQty;
+  document.getElementById('sale-qty-input').value=saleQty;
+  updateSalePreview();
+}
+function syncQty(v){
+  saleQty=Math.max(1,parseInt(v)||1);
+  document.getElementById('sale-qty').textContent=saleQty;
+  updateSalePreview();
+}
+function updateSalePreview(){
+  const pid=document.getElementById('sale-product').value;
+  const p=products.find(x=>x.id===pid);
+  const preview=document.getElementById('sale-preview');
+  if(!p){preview.style.display='none';return;}
+  preview.style.display='block';
+  document.getElementById('prev-price').textContent='৳'+p.sell.toLocaleString();
+  document.getElementById('prev-qty').textContent='×'+saleQty;
+  document.getElementById('prev-total').textContent='৳'+(p.sell*saleQty).toLocaleString();
+  document.getElementById('prev-profit').textContent='৳'+((p.sell-p.buy)*saleQty).toLocaleString();
+}
+function saveSale(){
+  const pid=document.getElementById('sale-product').value;
+  const p=products.find(x=>x.id===pid);
+  if(!p){showToast('পণ্য নির্বাচন করুন','error');return;}
+  if(p.stock<saleQty){showToast(`Stock কম! মাত্র ${p.stock}টি আছে`,'error');return;}
+  const now=new Date();
+  sales.push({
+    id:genId(),productId:p.id,productName:p.name,brand:p.brand,
+    qty:saleQty,sellPrice:p.sell,buyPrice:p.buy,
+    date:todayStr(),time:`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+    customer:document.getElementById('sale-customer').value.trim()
+  });
+  p.stock-=saleQty;
+  save();closeModal('sale-modal');updateStats(true);renderPage(currentPage());
+  showRealtimeFeed(`⚡ ${p.name} × ${saleQty} sold — ৳${(p.sell*saleQty).toLocaleString()}`);
+  showToast(`${p.name} বিক্রি হয়েছে! ৳${(p.sell*saleQty).toLocaleString()}`,'success');
+}
+function deleteSale(id){
+  const s=sales.find(x=>x.id===id);if(!s)return;
+  if(!confirm('এই বিক্রি মুছবেন? Stock ফেরত আসবে।'))return;
+  const p=products.find(x=>x.id===s.productId);
+  if(p) p.stock+=s.qty;
+  sales=sales.filter(x=>x.id!==id);
+  save();renderSales();updateStats(true);
+  showToast('বিক্রি মুছে ফেলা হয়েছে','warning');
+}
+ 
+// ═══════════════════════════════════════
+// ALERTS
+// ═══════════════════════════════════════
+function renderAlerts(){
+  const lowProds=products.filter(p=>p.stock<=p.minStock);
+  const lowDiv=document.getElementById('low-stock-list');
+  if(!lowProds.length){
+    lowDiv.innerHTML=`<div class="empty-state"><div class="empty-icon">✅</div><p>ALL STOCK LEVELS NORMAL</p></div>`;
+  } else {
+    lowDiv.innerHTML=lowProds.map(p=>`
+      <div class="alert-item">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);flex-shrink:0"></div>
+        <div class="alert-info">
+          <div class="alert-name">${p.name}</div>
+          <div class="alert-sub">BRAND: ${p.brand} · SERIAL: ${p.serial||'N/A'} · MIN: ${p.minStock}</div>
+        </div>
+        <span class="stock-pill ${p.stock===0?'out':'low'}">${p.stock===0?'OUT':p.stock+' LEFT'}</span>
+        <button class="btn btn-green btn-sm" onclick="openRestock('${p.id}')">+ RESTOCK</button>
+      </div>`).join('');
+  }
+  const warnDiv=document.getElementById('warranty-alert-list');
+  const warnProds=getWarrantyAlerts();
+  if(!warnProds.length){
+    warnDiv.innerHTML=`<div class="empty-state"><div class="empty-icon">🛡</div><p>ALL WARRANTIES VALID</p></div>`;
+  } else {
+    warnDiv.innerHTML=warnProds.map(p=>{
+      const ws=warrantyStatus(p.warranty);
+      return `
+      <div class="alert-item">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber);flex-shrink:0"></div>
+        <div class="alert-info">
+          <div class="alert-name">${p.name}</div>
+          <div class="alert-sub">SERIAL: ${p.serial||'N/A'} · WARRANTY EXP: ${p.warranty}</div>
+        </div>
+        <span class="warranty-status ${ws.cls}">${ws.label}</span>
+      </div>`;
+    }).join('');
+  }
+}
+ 
+// ═══════════════════════════════════════
+// WARRANTY PAGE
+// ═══════════════════════════════════════
+function renderWarranty(){
+  const withWarranty=products.filter(p=>p.warranty);
+  const active=withWarranty.filter(p=>warrantyStatus(p.warranty).cls==='active').length;
+  const soon=withWarranty.filter(p=>warrantyStatus(p.warranty).cls==='soon').length;
+  const expired=withWarranty.filter(p=>warrantyStatus(p.warranty).cls==='expired').length;
+  document.getElementById('warranty-summary').textContent=
+    `ACTIVE: ${active} · EXPIRING: ${soon} · EXPIRED: ${expired}`;
+  const tbody=document.getElementById('warranty-table');
+  if(!withWarranty.length){
+    tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🛡</div><p>NO WARRANTY DATA</p></div></td></tr>`;
+    return;
+  }
+  const sorted=[...withWarranty].sort((a,b)=>new Date(a.warranty)-new Date(b.warranty));
+  tbody.innerHTML=sorted.map(p=>{
+    const ws=warrantyStatus(p.warranty);
+    return `
+      <tr>
+        <td style="font-weight:600">${p.name}</td>
+        <td><span class="brand-pill">${p.brand}</span></td>
+        <td>${p.serial?`<span class="serial-badge">${p.serial}</span>`:'—'}</td>
+        <td style="font-family:'Share Tech Mono',monospace;font-size:12px">${p.warranty}</td>
+        <td><span class="warranty-status ${ws.cls}">${ws.cls.toUpperCase()}</span></td>
+        <td style="font-family:'Share Tech Mono',monospace;color:${ws.cls==='expired'?'var(--red)':ws.cls==='soon'?'var(--amber)':'var(--green)'}">${ws.days!==null?(ws.days<0?Math.abs(ws.days)+'d ago':ws.days+'d left'):'N/A'}</td>
+      </tr>`;
+  }).join('');
+}
+ 
+// ═══════════════════════════════════════
+// RESTOCK
+// ═══════════════════════════════════════
+function openRestock(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('restock-product-id').value=id;
+  document.getElementById('restock-name').value=p.name;
+  document.getElementById('restock-qty').value=5;
+  openModal('restock-modal');
+}
+function confirmRestock(){
+  const id=document.getElementById('restock-product-id').value;
+  const qty=parseInt(document.getElementById('restock-qty').value)||0;
+  if(qty<=0){showToast('পরিমাণ দিন','error');return;}
+  const p=products.find(x=>x.id===id);if(!p)return;
+  p.stock+=qty;
+  save();closeModal('restock-modal');renderAlerts();renderProducts();updateStats(true);
+  showToast(`${p.name}: +${qty} units restocked`,'success');
+}
+ 
+// ═══════════════════════════════════════
+// SERVICE
+// ═══════════════════════════════════════
+function renderService(){
+  const div=document.getElementById('service-list');
+  if(!services.length){
+    div.innerHTML=`<div class="empty-state"><div class="empty-icon">🔧</div><p>NO SERVICE RECORDS</p></div>`;
+    return;
+  }
+  const sorted=[...services].reverse();
+  div.innerHTML=sorted.map(sv=>`
+    <div class="service-item">
+      <div class="service-dot ${sv.status==='complete'?'complete':sv.type==='warranty'?'warranty':'repair'}"></div>
+      <div class="alert-info">
+        <div class="alert-name">${sv.product}</div>
+        <div class="alert-sub">${sv.serial?`SN: ${sv.serial} · `:''} ${sv.customer||''}${sv.desc?' · '+sv.desc:''}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--amber)">৳${sv.charge||0}</div>
+        <span class="warranty-status ${sv.status==='complete'?'active':'soon'}" style="font-size:9px;margin-top:3px;display:inline-flex">${sv.status==='complete'?'DONE':'PENDING'}</span>
+      </div>
+      <div style="display:flex;gap:5px;margin-left:8px">
+        <button class="btn-icon" onclick="editService('${sv.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="btn-icon" onclick="deleteService('${sv.id}')" style="color:var(--red)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+ 
+function openServiceModal(){
+  document.getElementById('service-modal-title').textContent='Service লগ যোগ করুন';
+  ['service-id','sv-product','sv-serial','sv-customer','sv-desc'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('sv-charge').value='0';
+  document.getElementById('sv-type').value='repair';
+  document.getElementById('sv-status').value='pending';
+  document.getElementById('sv-date').value=todayStr();
+  openModal('service-modal');
+}
+function editService(id){
+  const sv=services.find(x=>x.id===id);if(!sv)return;
+  document.getElementById('service-modal-title').textContent='Service সম্পাদনা';
+  document.getElementById('service-id').value=sv.id;
+  document.getElementById('sv-product').value=sv.product;
+  document.getElementById('sv-serial').value=sv.serial||'';
+  document.getElementById('sv-type').value=sv.type;
+  document.getElementById('sv-status').value=sv.status;
+  document.getElementById('sv-customer').value=sv.customer||'';
+  document.getElementById('sv-charge').value=sv.charge||0;
+  document.getElementById('sv-desc').value=sv.desc||'';
+  document.getElementById('sv-date').value=sv.date||todayStr();
+  openModal('service-modal');
+}
+function saveService(){
+  const id=document.getElementById('service-id').value;
+  const product=document.getElementById('sv-product').value.trim();
+  if(!product){showToast('পণ্যের নাম দিন','error');return;}
+  const data={
+    product,serial:document.getElementById('sv-serial').value.trim(),
+    type:document.getElementById('sv-type').value,
+    status:document.getElementById('sv-status').value,
+    customer:document.getElementById('sv-customer').value.trim(),
+    charge:parseFloat(document.getElementById('sv-charge').value)||0,
+    desc:document.getElementById('sv-desc').value.trim(),
+    date:document.getElementById('sv-date').value||todayStr(),
+  };
+  if(id){
+    const i=services.findIndex(x=>x.id===id);
+    services[i]={...services[i],...data};
+  } else {
+    services.push({id:genId(),...data});
+  }
+  save();closeModal('service-modal');renderService();
+  showToast(`Service লগ সংরক্ষিত হয়েছে`,'success');
+}
+function deleteService(id){
+  if(!confirm('এই service লগ মুছবেন?'))return;
+  services=services.filter(x=>x.id!==id);
+  save();renderService();showToast('Service লগ মুছে ফেলা হয়েছে','warning');
+}
+ 
+// ═══════════════════════════════════════
+// BULK PRICE
+// ═══════════════════════════════════════
+function openBulkPrice(){
+  document.getElementById('bulk-list').innerHTML=products.map(p=>`
+    <div class="bulk-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">${p.name}</div>
+        <span class="brand-pill" style="margin-top:3px;display:inline-flex">${p.brand}</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div>
+          <label style="font-size:9px">ক্রয় (৳)</label>
+          <input type="number" id="bulk-buy-${p.id}" value="${p.buy}" style="width:90px">
+        </div>
+        <div>
+          <label style="font-size:9px">বিক্রয় (৳)</label>
+          <input type="number" id="bulk-sell-${p.id}" value="${p.sell}" style="width:90px">
+        </div>
+      </div>
+    </div>`).join('');
+  openModal('bulk-modal');
+}
+function saveBulkPrices(){
+  products.forEach(p=>{
+    p.buy=parseFloat(document.getElementById(`bulk-buy-${p.id}`)?.value)||p.buy;
+    p.sell=parseFloat(document.getElementById(`bulk-sell-${p.id}`)?.value)||p.sell;
+  });
+  save();closeModal('bulk-modal');renderProducts();
+  showToast('সব মূল্য আপডেট হয়েছে','success');
+}
+ 
+// ═══════════════════════════════════════
+// AI CHAT
+// ═══════════════════════════════════════
+let chatInit=false;
+function initChat(){
+  if(chatInit)return;chatInit=true;
+  addAIMsg('SYSTEM ONLINE ⬡<br><br>আমি আপনার TechZone AI Intelligence Engine। দোকানের সব তথ্য realtime-এ বিশ্লেষণ করি। কী জানতে চান?');
+}
+function addAIMsg(html){
+  const msgs=document.getElementById('chat-messages');
+  const d=document.createElement('div');
+  d.className='msg ai';
+  d.innerHTML=`<div class="msg-sender">⬡ AI ENGINE</div>${html}`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function addUserMsg(text){
+  const msgs=document.getElementById('chat-messages');
+  const d=document.createElement('div');
+  d.className='msg user';
+  d.innerHTML=`<div class="msg-sender">USER INPUT</div>${text}`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs=document.getElementById('chat-messages');
+  const d=document.createElement('div');
+  d.className='msg ai';d.id='typing-ind';
+  d.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+  return d;
+}
+function askAI(q){document.getElementById('chat-input').value=q;sendChat();}
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';
+  if(currentPage()!=='ai')showPage('ai');
+  addUserMsg(q);
+  const t=showTyping();
+  setTimeout(()=>{t.remove();addAIMsg(getAIAnswer(q));},700+Math.random()*400);
+}
+document.getElementById('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+ 
+function getAIAnswer(q){
+  const today=todayStr();
+  const ts=sales.filter(s=>s.date===today);
+  const totalSales=ts.reduce((a,s)=>a+s.sellPrice*s.qty,0);
+  const totalProfit=ts.reduce((a,s)=>a+(s.sellPrice-s.buyPrice)*s.qty,0);
+  const margin=totalSales>0?Math.round(totalProfit/totalSales*100):0;
+  const low=products.filter(p=>p.stock<=p.minStock);
+  const qn=q.toLowerCase();
+ 
+  if(qn.includes('লাভ')&&(qn.includes('আজ')||qn.includes('আজকে'))){
+    return `আজকের লাভ: <b style="color:var(--green)">৳${totalProfit.toLocaleString()}</b><br>মার্জিন: ${margin}% · ${ts.length} transactions · মোট বিক্রি ৳${totalSales.toLocaleString()}`;
+  }
+  if(qn.includes('বিক্রি')&&(qn.includes('কেমন')||qn.includes('আজ'))){
+    if(!ts.length) return 'আজকে এখনো কোনো বিক্রি হয়নি।';
+    const top=ts.reduce((a,b)=>a.sellPrice*a.qty>b.sellPrice*b.qty?a:b,ts[0]);
+    return `আজকে ${ts.length}টি বিক্রি · মোট <b style="color:var(--cyan)">৳${totalSales.toLocaleString()}</b><br>সবচেয়ে বড়: ${top.productName} (৳${(top.sellPrice*top.qty).toLocaleString()})`;
+  }
+  if(qn.includes('stock')&&qn.includes('কম')||qn.includes('কম stock')){
+    if(!low.length) return '✅ সব পণ্যের stock ঠিক আছে।';
+    return `⚠️ ${low.length}টি পণ্যে stock কম:<br>${low.map(p=>`▸ <b>${p.name}</b> [${p.brand}]: ${p.stock} left`).join('<br>')}`;
+  }
+  if(qn.includes('বেশি বিক')||qn.includes('top')){
+    if(!sales.length) return 'এখনো বিক্রির ডেটা নেই।';
+    const cnt={};
+    sales.forEach(s=>{cnt[s.productName]=(cnt[s.productName]||0)+s.qty;});
+    const sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+    return `🏆 সর্বাধিক বিক্রিত পণ্য:<br>${sorted.slice(0,5).map((x,i)=>`${i+1}. <b>${x[0]}</b>: ${x[1]} units`).join('<br>')}`;
+  }
+  if(qn.includes('মোট বিক্রি')||qn.includes('সর্বমোট')){
+    const at=sales.reduce((a,s)=>a+s.sellPrice*s.qty,0);
+    const ap=sales.reduce((a,s)=>a+(s.sellPrice-s.buyPrice)*s.qty,0);
+    return `মোট বিক্রি: <b style="color:var(--cyan)">৳${at.toLocaleString()}</b><br>মোট লাভ: <b style="color:var(--green)">৳${ap.toLocaleString()}</b><br>মোট transactions: ${sales.length}`;
+  }
+  if(qn.includes('warranty')||qn.includes('ওয়ারেন্টি')){
+    const wa=getWarrantyAlerts();
+    if(!wa.length) return '✅ সব ওয়ারেন্টি valid আছে।';
+    return `⚠️ ${wa.length}টি ওয়ারেন্টি সতর্কতা:<br>${wa.map(p=>`▸ <b>${p.name}</b>: ${p.warranty}`).join('<br>')}`;
+  }
+  if(qn.includes('brand')&&(qn.includes('বেশি')||qn.includes('top'))){
+    const bc={};
+    sales.forEach(s=>{bc[s.brand]=(bc[s.brand]||0)+(s.sellPrice*s.qty);});
+    const sorted=Object.entries(bc).sort((a,b)=>b[1]-a[1]);
+    if(!sorted.length) return 'এখনো বিক্রির ডেটা নেই।';
+    return `📊 Brand-wise বিক্রি:<br>${sorted.slice(0,5).map((x,i)=>`${i+1}. <b>${x[0]}</b>: ৳${x[1].toLocaleString()}`).join('<br>')}`;
+  }
+  if(qn.includes('service')&&qn.includes('pending')){
+    const pend=services.filter(s=>s.status==='pending');
+    if(!pend.length) return '✅ কোনো pending service নেই।';
+    return `🔧 ${pend.length}টি pending service:<br>${pend.map(s=>`▸ <b>${s.product}</b> · ${s.customer||'N/A'} · ${s.type}`).join('<br>')}`;
+  }
+  return `বুঝতে পারিনি। এই প্রশ্নগুলো চেষ্টা করুন:<br>• "আজকে লাভ কত?"<br>• "warranty শেষ হয়ে যাচ্ছে?"<br>• "কোন brand বেশি বিকে?"<br>• "pending service আছে?"`;
+}
+ 
+// ═══════════════════════════════════════
+// VOICE
+// ═══════════════════════════════════════
+let recognition=null,isListening=false;
+ 
+function toArabicNum(s){
+  return String(s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+}
+ 
+function initVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('Voice শুধু Chrome-এ কাজ করে','warning');return false;}
+  recognition=new SR();
+  recognition.lang='bn-BD';recognition.continuous=false;recognition.interimResults=false;
+  recognition.onresult=e=>{
+    const t=e.results[0][0].transcript;
+    document.getElementById('voice-result').innerHTML=`শুনেছি: <b>"${t}"</b>`;
+    processVoice(t);stopListening();
+  };
+  recognition.onerror=()=>{stopListening();showToast('Voice বোঝা যায়নি','warning');};
+  recognition.onend=()=>stopListening();
+  return true;
+}
+function toggleVoice(){
+  if(isListening){stopListening();return;}
+  if(!recognition&&!initVoice())return;
+  isListening=true;
+  document.getElementById('voice-btn').classList.add('listening');
+  document.getElementById('voice-btn').textContent='⏹ STOP';
+  document.getElementById('voice-wave').classList.add('active');
+  document.getElementById('voice-result').textContent='LISTENING...';
+  recognition.start();
+}
+function stopListening(){
+  isListening=false;
+  const btn=document.getElementById('voice-btn');
+  btn.classList.remove('listening');btn.textContent='🎤 VOICE';
+  document.getElementById('voice-wave').classList.remove('active');
+  try{recognition&&recognition.stop();}catch(e){}
+}
+function processVoice(text){
+  const norm=toArabicNum(text);
+  const numMatch=norm.match(/\d+/);
+  const qty=numMatch?parseInt(numMatch[0]):1;
+  const isSale=text.includes('বিক্রি')||text.includes('বিক্রী');
+  const isAdd=text.includes('যোগ')||text.includes('যুক্ত');
+  if(!isSale&&!isAdd){showToast('বলুন: "[পণ্য] [সংখ্যা] পিস বিক্রি/যোগ"','info');return;}
+  let matched=null,bestScore=0;
+  products.forEach(p=>{
+    const name=p.name.toLowerCase().replace(/\s/g,'');
+    const t=text.toLowerCase().replace(/\s/g,'');
+    let sc=0;name.split('').forEach(c=>{if(t.includes(c))sc++;});
+    const ratio=sc/name.length;
+    if(ratio>bestScore&&ratio>0.35){bestScore=ratio;matched=p;}
+  });
+  if(!matched){showToast('পণ্য খুঁজে পাওয়া যায়নি','error');return;}
+  if(isSale){
+    if(matched.stock<qty){showToast(`Stock কম! ${matched.stock}টি আছে`,'error');return;}
+    const now=new Date();
+    sales.push({id:genId(),productId:matched.id,productName:matched.name,brand:matched.brand,qty,sellPrice:matched.sell,buyPrice:matched.buy,date:todayStr(),time:`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,customer:''});
+    matched.stock-=qty;
+    save();updateStats(true);
+    showRealtimeFeed(`🎤 ${matched.name} × ${qty} sold`);
+    showToast(`✓ ${matched.name} × ${qty} বিক্রি`,'success');
+    if(currentPage()==='overview')renderOverview();
+  } else {
+    matched.stock+=qty;
+    save();updateStats(true);
+    showToast(`✓ ${matched.name} +${qty} stock যোগ`,'success');
+    if(currentPage()==='products')renderProducts();
+  }
+  document.getElementById('voice-result').innerHTML=`✓ DONE: <b>${matched.name} × ${qty} ${isSale?'SOLD':'RESTOCKED'}</b>`;
+}
+document.getElementById('voice-btn').addEventListener('click',toggleVoice);
+ 
+// ═══════════════════════════════════════
+// MODAL / TOAST HELPERS
+// ═══════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+ 
+const ICONS={success:'✓',error:'✕',info:'i',warning:'!'};
+function showToast(msg,type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<div class="toast-icon">${ICONS[type]}</div>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{t.classList.add('exit');setTimeout(()=>t.remove(),350);},4000);
+}
+function showRealtimeFeed(msg){
+  const f=document.getElementById('realtime-feed');
+  f.textContent=msg;f.style.display='block';
+  setTimeout(()=>{f.style.display='none';},5000);
+}
+ 
+// ═══════════════════════════════════════
+// BUTTON BINDINGS
+// ═══════════════════════════════════════
+document.getElementById('add-product-btn').addEventListener('click',openAddProduct);
+document.getElementById('add-product-btn2').addEventListener('click',openAddProduct);
+document.getElementById('add-sale-btn').addEventListener('click',openSaleModal);
+document.getElementById('add-sale-btn2').addEventListener('click',openSaleModal);
+document.getElementById('add-service-btn').addEventListener('click',openServiceModal);
+document.getElementById('add-service-btn2').addEventListener('click',openServiceModal);
+document.getElementById('bulk-price-btn').addEventListener('click',openBulkPrice);
+document.getElementById('reset-btn').addEventListener('click',()=>{
+  if(!confirm('সব ডেমো ডেটা রিসেট করবেন?'))return;
+  products=JSON.parse(JSON.stringify(DEMO_PRODUCTS));
+  sales=JSON.parse(JSON.stringify(DEMO_SALES));
+  services=JSON.parse(JSON.stringify(DEMO_SERVICES));
+  save();renderPage(currentPage());updateStats();
+  showToast('Demo data reset complete','info');
+});
+ 
+// INIT
+updateStats();
+renderOverview();
+</script>
+</body>
+</html>
